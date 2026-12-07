@@ -27,10 +27,19 @@ on:
           - draft
           - publish
       dry_run:
-        description: Print the plan without any external write
+        description: Prepare files without any external write
         required: true
         default: true
         type: boolean
+      editorial_approved:
+        description: Confirm human editorial approval before a live publication
+        required: true
+        default: false
+        type: boolean
+      record_url:
+        description: Optional published Medium URL to verify and record after manual publication
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -50,10 +59,41 @@ jobs:
           DESTINATION: ${{ inputs.destination }}
           INTENT: ${{ inputs.intent }}
           DRY_RUN: ${{ inputs.dry_run }}
+          EDITORIAL_APPROVED: ${{ inputs.editorial_approved }}
+          RECORD_URL: ${{ inputs.record_url }}
+          OUTPUT_DIR: ${{ runner.temp }}/article-distribution
           DEVTO_API_KEY: ${{ secrets.DEVTO_API_KEY }}
+          DEVTO_AUTHOR_USERNAME: ${{ vars.DEVTO_AUTHOR_USERNAME }}
+          DEVTO_ORGANIZATION_ID: ${{ vars.DEVTO_ORGANIZATION_ID }}
         run: |
+          mkdir -p "$OUTPUT_DIR"
           args=(--article "$ARTICLE" --destination "$DESTINATION" --intent "$INTENT" --trigger manual)
           if [[ "$DRY_RUN" == "true" ]]; then
             args+=(--dry-run)
+          else
+            args+=(--live)
           fi
+          if [[ "$EDITORIAL_APPROVED" == "true" ]]; then
+            args+=(--editorial-approved)
+          fi
+          if [[ -n "$RECORD_URL" ]]; then
+            args+=(--record-url "$RECORD_URL")
+          fi
+          args+=(--output-dir "$OUTPUT_DIR")
           node scripts/cross-post.mjs "${args[@]}"
+      - name: Explain missing result
+        if: always()
+        env:
+          OUTPUT_DIR: ${{ runner.temp }}/article-distribution
+        run: |
+          if [[ ! -f "$OUTPUT_DIR/result.json" ]]; then
+            echo "No distribution result was recorded. Review the failed step output." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload distribution record and review package
+        if: always()
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: distribution-${{ inputs.article }}-${{ inputs.destination }}
+          path: ${{ runner.temp }}/article-distribution
+          if-no-files-found: warn
+          retention-days: 90

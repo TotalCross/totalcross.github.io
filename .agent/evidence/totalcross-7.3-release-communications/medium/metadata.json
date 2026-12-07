@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "license": "CC-BY-4.0",
+  "articleId": "totalcross-7-3-0",
+  "title": "TotalCross 7.3.0: Modern Java Toolchains and a More Flexible UI",
+  "subtitle": "Java 8 lambdas, density-independent layouts, modern image rendering, and current platform toolchains come together in the 7.3.0 SDK.",
+  "description": "TotalCross 7.3.0 adds Java 17 class-file support, logical UI coordinates, a redesigned image pipeline, and updates across desktop, Android, and iOS.",
+  "publishDate": "2026-12-07",
+  "canonicalUrl": "https://totalcross.com/blog/totalcross-7-3-0/",
+  "coverImage": "https://totalcross.com/images/blog/totalcross-7-3-0-cover.png",
+  "destination": "medium",
+  "intent": "draft",
+  "tags": [
+    "Java",
+    "Embedded",
+    "Mobile",
+    "Cross-platform"
+  ],
+  "platform": "Medium",
+  "publicationUrl": "https://medium.com/totalcross-community",
+  "importUrl": "https://medium.com/p/import",
+  "instructions": "Import the canonical URL in Medium, review the imported story and canonical link, then submit it to the TotalCross Community publication for editor review. Keep it unpublished until the maintainer approves publication. If import fails, use the exported Markdown and set the canonical link manually."
+}

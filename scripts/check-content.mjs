@@ -72,9 +72,18 @@ for (const [path, language] of fixtures) {
   requireMatch(source, /^series:\n {2}name: .+\n {2}order: 1$/m, `${language} series metadata`);
 }
 
+const releaseDraftPath = "src/content/blog/totalcross-7-3-0.md";
+const releaseDraft = readFileSync(new URL(releaseDraftPath, root), "utf8");
+requireMatch(releaseDraft, /^draft: true$/m, "7.3.0 article draft hold");
+requireMatch(releaseDraft, /^coverImage: \/images\/blog\/totalcross-7-3-0-cover\.png$/m, "7.3.0 social cover source");
+requireMatch(releaseDraft, /^crossPost:\n {2}dev: false\n {2}medium: false$/m, "7.3.0 external publishing opt-out");
+if (/TotalCross 7\.3\.0: Modern Java Toolchains|Modern Java toolchains\. Logical UI\. Native platforms\./i.test(generated)) {
+  failures.push("7.3.0 release draft leaked into production output");
+}
+
 if (failures.length) {
   console.error(`content-check failed:\n${failures.join("\n")}`);
   process.exit(1);
 }
 
-console.log("content-check: article=1 archives=3 rss=1 sitemaps=3 drafts=excluded translations=paired");
+console.log("content-check: article=1 archives=3 rss=1 sitemaps=3 drafts=excluded release=held translations=paired");
