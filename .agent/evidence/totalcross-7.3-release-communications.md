@@ -30,6 +30,15 @@ SPDX-License-Identifier: MIT
   [Apple submission requirements](https://developer.apple.com/app-store/submitting/),
   and [Xcode system requirements](https://developer.apple.com/xcode/system-requirements/).
 
+## Delivery
+
+- Commit `300ee6cd151f23202a1bf31eee40c2a2f0e5a82b` is pushed to
+  `codex/totalcross-7-3-release-communications`. Draft PR
+  [#29](https://github.com/TotalCross/totalcross.github.io/pull/29) targets
+  `main`; GitHub reports it open and mergeable.
+- PR creation and branch push were the only external repository mutations. No
+  external publication or SDK release was performed.
+
 ## Validation results
 
 - `npm exec --yes --package=node@24 -- npm test` — passed: 27 tests across

@@ -5,19 +5,16 @@ SPDX-License-Identifier: MIT
 
 # Active state: TotalCross 7.3.0 release communications
 
-- Milestone: article, publishing safeguards, and validation are ready; PR not yet
-  created.
-- Branch: `codex/totalcross-7-3-release-communications` in the website repo.
-- Last logical commit: none.
-- Active paths: the release article and cover; blog cover metadata handling;
-  cross-post CLI/adapters/tests; distribution workflow; publication checklist;
-  ExecPlan, evidence, and report files.
-- Next action: commit the reviewed 27-file staged change, push the feature branch,
-  create and attach a draft PR against `main`, then record its URL here and in
-  the report. The staged diff check has passed.
-- Release status: PR #588 remains a draft candidate; its release date is pending
-  maintainer authorization. The article stays `draft: true`, dated 2026-12-07
-  as a documented placeholder, with both cross-post flags off.
+- Milestone: complete; review PR is open and held as a draft.
+- Repository: `TotalCross/totalcross.github.io`, branch
+  `codex/totalcross-7-3-release-communications`.
+- Functional commit: `300ee6cd151f23202a1bf31eee40c2a2f0e5a82b`.
+- Pull request: [#29](https://github.com/TotalCross/totalcross.github.io/pull/29),
+  open as draft against `main`; GitHub reports it mergeable. PR is attached to
+  this task.
+- Release status: SDK preparation PR #588 remains draft; its final release date
+  awaits maintainer authorization. The article stays `draft: true`, dated
+  2026-12-07 as a documented placeholder, with both cross-post flags off.
 - Account status: no public official DEV organization was found under
   `totalcross`; live DEV writes require a maintainer-selected
   `DEVTO_AUTHOR_USERNAME` and an API key matching `/api/users/me`.
@@ -33,7 +30,7 @@ SPDX-License-Identifier: MIT
 - Deferred: verify the final release download, versioned notes, Maven artifact,
   and Javadoc only after SDK publication; verify those external URLs and replace
   the placeholder date before opening the article to public traffic.
-- Never publish to Medium or DEV from this task. Do not edit the SDK or PR #588,
-  create SDK tags, or publish SDK artifacts.
-- Resume protocol: read this state first, then the active plan's validation and
-  open-question sections; inspect scoped status and diff before changing files.
+- No Medium/DEV publication, SDK edit, tag, or artifact publication was made.
+- Resume protocol: read this state first, then the publication checklist when
+  the SDK release is authorized; revalidate versioned links and date before
+  changing the draft status.
