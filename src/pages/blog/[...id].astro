@@ -19,6 +19,6 @@ const author = await getEntry(post.data.author);
 if (!author) throw new Error(`Author not found for ${post.id}`);
 const { Content, headings } = await render(post);
 ---
-<BlogArticle post={post} author={author} headings={headings} translations={translationsFor(post, posts)} seriesPosts={seriesFor(post, posts)}>
+<BlogArticle post={post} author={author} headings={headings} translations={translationsFor(post, posts)} seriesPosts={seriesFor(post, posts)} coverImage={post.data.coverImage}>
   <Content />
 </BlogArticle>

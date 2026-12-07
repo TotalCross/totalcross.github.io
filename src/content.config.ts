@@ -31,7 +31,7 @@ const blog = defineCollection({
     categories: z.array(z.string().min(1)).min(1),
     series: z.object({ name: z.string().min(1), order: z.number().int().positive() }).optional(),
     draft: z.boolean().default(false),
-    coverImage: z.string().optional(),
+    coverImage: z.string().startsWith("/").optional(),
     legacyPath: z.string().startsWith("/").endsWith("/").optional(),
     crossPost: z.object({
       dev: z.boolean().default(false),
