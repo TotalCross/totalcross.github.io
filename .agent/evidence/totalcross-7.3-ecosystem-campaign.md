@@ -7,8 +7,10 @@ SPDX-License-Identifier: MIT
 
 ## Current PR state
 
-- PR #29 in `TotalCross/totalcross.github.io`: open, draft, mergeable; current
-  head `de7524d945661af8e3ca9a57eac3064662509c36` before this slice.
+- PR #29 in `TotalCross/totalcross.github.io`: open, draft, mergeable; title
+  updated to `Prepare TotalCross 7.3.0 ecosystem launch`. Campaign commit
+  `89cd685` was pushed to the existing head branch and the description now
+  records the independent release sequence, channel safeguards, and validation.
 - Worktree clean at the beginning of this slice. No SDK/plugin repo was opened or
   changed.
 
@@ -84,6 +86,9 @@ SPDX-License-Identifier: MIT
   No app/token is configured, so prepare a manual short post and use the existing
   brand cover without inventing plugin imagery.
 
-## Validation
+## PR handoff
 
-Pending implementation.
+- `git diff --cached --check` passed before commit. Commit `89cd685` pushed to
+  `codex/totalcross-7-3-release-communications` and PR #29 metadata updated.
+- PR #29 remains open, draft, and mergeable. It was not merged; no channel was
+  published and no external account write was made.

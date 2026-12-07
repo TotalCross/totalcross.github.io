@@ -3,14 +3,16 @@ SPDX-FileCopyrightText: 2026 Amalgam Solucoes em TI Ltda.
 SPDX-License-Identifier: MIT
 -->
 
-# Active state: TotalCross 7.3.0 ecosystem campaign
+# Completed state: TotalCross 7.3.0 ecosystem campaign
 
-- Milestone: preparing the later promotional launch in website PR #29.
+- Milestone: campaign preparation completed in website PR #29.
 - Repository/branch: `TotalCross/totalcross.github.io`,
   `codex/totalcross-7-3-release-communications`.
-- PR #29 is open as draft and mergeable; do not merge or publish.
-- Current source article is technical and draft-only; preserve the route and cover
-  while recasting it as the broader campaign announcement.
+- PR #29 is open, draft, and mergeable. Its title and description now summarize
+  the gated ecosystem campaign. Campaign commit `89cd685` is pushed; do not merge
+  or publish.
+- The source article is a developer-oriented ecosystem announcement, still
+  draft-only with the existing route and cover.
 - Keep the technical SDK release non-blocking and independent. Plugins follow
   the SDK; promotion follows the plugins and compatibility confirmation.
 - Plugin names, features, compatibility, marketplace links, installation docs,
@@ -28,9 +30,9 @@ SPDX-License-Identifier: MIT
   upsert, one-time Substack and concise LinkedIn copy, plugin hold guard, and
   post-plugin evidence/asset checklist.
 - Focused validation and the editorial/account handoff are recorded in the
-  evidence and report. Next: review/stage only this campaign slice, commit and
-  push to PR #29, update its title/body, and confirm it remains open and draft.
+  evidence and report. The campaign slice is committed and pushed; PR #29's
+  title/body were updated and its open draft state was verified.
 - No external account write, post, newsletter, or SDK/plugin operation is
   permitted in this task.
-- Resume: read this file, the plan's validation and risk sections, then inspect
-  the active source files and PR head before continuing.
+- Any later campaign launch work must start from the plugin evidence and account
+  requirements in the checklist, and must be separately authorized.
