@@ -66,6 +66,10 @@ Blog articles default to Markdown and use the schema in `src/content.config.ts`.
 External DEV/Medium distribution is optional, disabled by default, and isolated from
 site deployment. See [cross-posting.md](docs/cross-posting.md).
 
+Versioned SDK API documentation is built from release Javadoc artifacts. See
+[releasing-javadocs.md](docs/releasing-javadocs.md) for the dry-run and publishing
+procedure.
+
 The site implementation follows SemVer; ordinary editorial-only changes do not need
 a release. See [CHANGELOG.md](CHANGELOG.md) and [releasing.md](docs/releasing.md).
 
