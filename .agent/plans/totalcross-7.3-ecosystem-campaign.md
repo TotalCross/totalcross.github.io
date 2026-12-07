@@ -50,8 +50,9 @@ SDK repository, block its release, or publish to any external account.
   and evidence checklist, and make Substack/LinkedIn copy one-off/manual.
 - [x] Validate channel packages, content/schema, workflow, build, routes, hold
   guard, and license records without publishing any channel.
-- [ ] Commit/push this reviewable slice and update PR #29 while leaving it open
-  as a draft. Do not merge or publish externally.
+- [x] (2026-12-07) Commit and push the reviewable slice, update PR #29's title
+  and description, and verify it remains open as a draft. No external channel
+  was published.
 
 ## Current Architecture and Scope
 
@@ -172,12 +173,14 @@ current branch and update it normally; never merge it or publish on a channel.
 
 ## Outcomes & Retrospective
 
-Implementation and focused validation are complete; the draft PR update remains.
-The campaign is preparation only; the article must remain held until plugin
-facts and media are verified.
+Implementation and focused validation are complete. Commit `89cd685` is pushed
+to PR #29; its title/body describe the campaign and its open draft state was
+verified. The campaign is preparation only; the article must remain held until
+plugin facts and media are verified.
 
 ## Revision Note
 
 Prepared the article, workflow, channel copy, and hold checklist; focused tests,
-site validation, and license checks passed. Next slice pushes the draft PR update.
-The technical SDK release remains independent of this campaign.
+site validation, and license checks passed. Pushed the campaign slice and
+updated PR #29 while leaving it open as a draft. The technical SDK release
+remains independent of this campaign.
