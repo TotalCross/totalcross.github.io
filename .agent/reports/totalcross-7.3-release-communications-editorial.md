@@ -5,6 +5,8 @@ SPDX-License-Identifier: MIT
 
 # Editorial handoff: TotalCross 7.3.0
 
+Website implementation is in draft [PR #29](https://github.com/TotalCross/totalcross.github.io/pull/29), open against `main` and reported mergeable. It is attached to the Codex task.
+
 ## Release authorization
 
 The canonical announcement is prepared at `src/content/blog/totalcross-7-3-0.md`.

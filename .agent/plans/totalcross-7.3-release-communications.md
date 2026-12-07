@@ -46,8 +46,9 @@ article stays a draft and all external distribution stays dry-run or manual.
   and the manual publication gate; preserve canonical-URL idempotence for DEV.
 - [x] (2026-12-07) Validate the article, build, workflow, metadata, assets, and
   desktop/mobile preview. The release article remains excluded from production.
-- [ ] Commit, push, and create a draft website PR. Do not publish the article or
-  either external copy.
+- [x] (2026-12-07) Commit and push the validated website change; create draft
+  PR [#29](https://github.com/TotalCross/totalcross.github.io/pull/29) against
+  `main`. Do not publish the article or either external copy.
 
 ## Current Architecture and Scope
 
@@ -155,10 +156,12 @@ and generated outputs untouched.
 The draft announcement, cover, Medium/DEV review packages, independent
 distribution workflow, publication checklist, and editorial handoff are
 prepared. The final SDK date and versioned release destinations are pending
-maintainer authorization. The next action is a draft website PR; no external
-article or SDK release was published.
+maintainer authorization. Draft PR
+[#29](https://github.com/TotalCross/totalcross.github.io/pull/29) is open against
+`main` and reports mergeable. No external article or SDK release was published.
 
 ## Revision Note
 
-Initial plan. The plan treats the release announcement as preparation only
-because PR #588 does not authorize publication.
+2026-12-07. Completed the held article, reusable distribution safeguards,
+validation, and draft PR. The plan treats the release announcement as
+preparation only because PR #588 does not authorize publication.
