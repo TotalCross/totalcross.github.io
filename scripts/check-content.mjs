@@ -6,6 +6,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { campaignHoldErrors } from "./campaign-guard.mjs";
 
 const root = new URL("../", import.meta.url);
 const dist = new URL("dist/", root);
@@ -74,11 +75,18 @@ for (const [path, language] of fixtures) {
 
 const releaseDraftPath = "src/content/blog/totalcross-7-3-0.md";
 const releaseDraft = readFileSync(new URL(releaseDraftPath, root), "utf8");
-requireMatch(releaseDraft, /^draft: true$/m, "7.3.0 article draft hold");
+const releaseIsDraft = /^draft: true$/m.test(releaseDraft);
+const pluginLaunchHold = /PLUGIN_LAUNCH_HOLD|Campaign hold/i.test(releaseDraft);
+failures.push(...campaignHoldErrors(releaseDraft));
 requireMatch(releaseDraft, /^coverImage: \/images\/blog\/totalcross-7-3-0-cover\.png$/m, "7.3.0 social cover source");
-requireMatch(releaseDraft, /^crossPost:\n {2}dev: false\n {2}medium: false$/m, "7.3.0 external publishing opt-out");
-if (/TotalCross 7\.3\.0: Modern Java Toolchains|Modern Java toolchains\. Logical UI\. Native platforms\./i.test(generated)) {
+requireMatch(releaseDraft, /^crossPost:\n {2}dev: false\n {2}medium: false\n {2}hashnode: false\n {2}substack: false\n {2}linkedin: false$/m, "7.3.0 per-channel publishing opt-out");
+const releaseTitle = "Introducing TotalCross 7.3.0: A Modernized Cross-Platform Development Experience";
+if (releaseIsDraft && generated.includes(releaseTitle)) {
   failures.push("7.3.0 release draft leaked into production output");
+} else if (!releaseIsDraft && !pluginLaunchHold) {
+  const releasePage = requireFile("blog/totalcross-7-3-0/index.html");
+  requireMatch(releasePage, /<link rel="canonical" href="https:\/\/totalcross\.com\/blog\/totalcross-7-3-0\//, "7.3.0 canonical URL");
+  requireMatch(releasePage, /og:image[^>]+totalcross-7-3-0-cover\.png|og:image" content="[^"]*totalcross-7-3-0-cover\.png/, "7.3.0 Open Graph cover image");
 }
 
 if (failures.length) {

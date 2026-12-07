@@ -62,6 +62,9 @@ export function parseArticleSource(source, id, file = `${id}.md`) {
     crossPost: {
       dev: nested(frontmatter, "crossPost", "dev", false),
       medium: nested(frontmatter, "crossPost", "medium", false),
+      hashnode: nested(frontmatter, "crossPost", "hashnode", false),
+      substack: nested(frontmatter, "crossPost", "substack", false),
+      linkedin: nested(frontmatter, "crossPost", "linkedin", false),
     },
     body: bodyWithoutMetadata(source),
   };

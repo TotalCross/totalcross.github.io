@@ -36,7 +36,10 @@ const blog = defineCollection({
     crossPost: z.object({
       dev: z.boolean().default(false),
       medium: z.boolean().default(false),
-    }).default({ dev: false, medium: false }),
+      hashnode: z.boolean().default(false),
+      substack: z.boolean().default(false),
+      linkedin: z.boolean().default(false),
+    }).default({ dev: false, medium: false, hashnode: false, substack: false, linkedin: false }),
   }),
 });
 
