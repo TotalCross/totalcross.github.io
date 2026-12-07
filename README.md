@@ -63,8 +63,11 @@ rebuilds and deploys through the `github-pages` environment; generated output is
 stored on a branch. See [deployment.md](docs/deployment.md).
 
 Blog articles default to Markdown and use the schema in `src/content.config.ts`.
-External DEV/Medium distribution is optional, disabled by default, and isolated from
-site deployment. See [cross-posting.md](docs/cross-posting.md).
+DEV.to, Medium, Hashnode, Substack, and LinkedIn distribution is optional and
+isolated from site deployment and SDK publishing. Manual dispatch defaults to no
+destination and dry-run mode; channel authorization and editorial approval are
+separate inputs. See [cross-posting.md](docs/cross-posting.md) and the
+[TotalCross 7.3.0 ecosystem launch checklist](docs/releases/7.3.0-ecosystem-launch-checklist.md).
 
 The site implementation follows SemVer; ordinary editorial-only changes do not need
 a release. See [CHANGELOG.md](CHANGELOG.md) and [releasing.md](docs/releasing.md).

@@ -12,6 +12,16 @@ capability and compatibility releases.
 
 ## [Unreleased]
 
+### Added
+
+- Expanded the independent article-distribution workflow to DEV.to, Medium,
+  Hashnode, Substack, and LinkedIn. Destination selection, external-action
+  authorization, and editorial approval default off; Hashnode draft upserts use
+  canonical URLs and require the documented publication Pro plan.
+- Prepared a held TotalCross 7.3.0 ecosystem announcement, one-time Substack
+  edition, LinkedIn adaptation, and durable post-plugin launch checklist without
+  inventing plugin claims or assets.
+
 ## [1.0.2] - 2026-08-10
 
 ### Fixed

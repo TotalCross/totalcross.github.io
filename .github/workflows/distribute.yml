@@ -11,13 +11,17 @@ on:
         required: true
         type: string
       destination:
-        description: External destination
+        description: Select one destination; none is the safe default
         required: true
-        default: dev
+        default: none
         type: choice
         options:
+          - none
           - dev
           - medium
+          - hashnode
+          - substack
+          - linkedin
       intent:
         description: Save a draft or publish
         required: true
@@ -31,13 +35,18 @@ on:
         required: true
         default: true
         type: boolean
+      authorize_external_action:
+        description: Authorize a live DEV or Hashnode API write for the selected destination
+        required: true
+        default: false
+        type: boolean
       editorial_approved:
         description: Confirm human editorial approval before a live publication
         required: true
         default: false
         type: boolean
       record_url:
-        description: Optional published Medium URL to verify and record after manual publication
+        description: Optional published URL to verify or record after a manual publication
         required: false
         type: string
 
@@ -59,12 +68,17 @@ jobs:
           DESTINATION: ${{ inputs.destination }}
           INTENT: ${{ inputs.intent }}
           DRY_RUN: ${{ inputs.dry_run }}
+          AUTHORIZE_EXTERNAL_ACTION: ${{ inputs.authorize_external_action }}
           EDITORIAL_APPROVED: ${{ inputs.editorial_approved }}
           RECORD_URL: ${{ inputs.record_url }}
           OUTPUT_DIR: ${{ runner.temp }}/article-distribution
-          DEVTO_API_KEY: ${{ secrets.DEVTO_API_KEY }}
+          DEVTO_API_KEY: ${{ inputs.destination == 'dev' && inputs.authorize_external_action && !inputs.dry_run && secrets.DEVTO_API_KEY || '' }}
           DEVTO_AUTHOR_USERNAME: ${{ vars.DEVTO_AUTHOR_USERNAME }}
           DEVTO_ORGANIZATION_ID: ${{ vars.DEVTO_ORGANIZATION_ID }}
+          HASHNODE_PAT: ${{ inputs.destination == 'hashnode' && inputs.authorize_external_action && !inputs.dry_run && secrets.HASHNODE_PAT || '' }}
+          HASHNODE_EXPECTED_USERNAME: ${{ vars.HASHNODE_EXPECTED_USERNAME }}
+          HASHNODE_PUBLICATION_ID: ${{ vars.HASHNODE_PUBLICATION_ID }}
+          HASHNODE_PUBLICATION_URL: ${{ vars.HASHNODE_PUBLICATION_URL }}
         run: |
           mkdir -p "$OUTPUT_DIR"
           args=(--article "$ARTICLE" --destination "$DESTINATION" --intent "$INTENT" --trigger manual)
@@ -72,6 +86,9 @@ jobs:
             args+=(--dry-run)
           else
             args+=(--live)
+          fi
+          if [[ "$AUTHORIZE_EXTERNAL_ACTION" == "true" ]]; then
+            args+=(--authorize-external-action)
           fi
           if [[ "$EDITORIAL_APPROVED" == "true" ]]; then
             args+=(--editorial-approved)

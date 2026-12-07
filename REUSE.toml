@@ -57,6 +57,16 @@ precedence = "override"
 SPDX-FileCopyrightText = "2026 Amalgam Solucoes em TI Ltda."
 SPDX-License-Identifier = "MIT"
 
+# Campaign-ready editorial copy follows the same terms as the canonical blog post.
+[[annotations]]
+path = [
+  "docs/campaigns/totalcross-7-3-0/substack.md",
+  "docs/campaigns/totalcross-7-3-0/linkedin.md",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Amalgam Solucoes em TI Ltda."
+SPDX-License-Identifier = "CC-BY-4.0"
+
 [[annotations]]
 path = [
   ".agent/baseline/screenshots/**",

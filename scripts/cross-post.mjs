@@ -9,15 +9,20 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readArticle } from "./cross-post/content.mjs";
 import { upsertDev } from "./cross-post/forem.mjs";
-import { createDistributionPlan, verifyCanonicalDeployment, verifyMediumPublication } from "./cross-post/plan.mjs";
+import { upsertHashnodeDraft } from "./cross-post/hashnode.mjs";
+import { createDistributionPlan, validateManualPublicationUrl, verifyCanonicalDeployment, verifyMediumPublication } from "./cross-post/plan.mjs";
 import { createPublicationPackage, writePublicationPackage } from "./cross-post/package.mjs";
+
+const destinations = ["none", "dev", "medium", "hashnode", "substack", "linkedin"];
+const manualDestinations = new Set(["medium", "hashnode", "substack", "linkedin"]);
 
 export function argumentsFrom(argv) {
   const options = {
-    destination: "dev",
+    destination: "none",
     intent: "draft",
     trigger: "automatic",
     dryRun: true,
+    authorizeExternalAction: false,
     editorialApproved: false,
   };
   let modeSeen;
@@ -27,7 +32,8 @@ export function argumentsFrom(argv) {
       if (modeSeen) throw new Error("Use only one of --dry-run or --live");
       modeSeen = argument;
       options.dryRun = argument === "--dry-run";
-    } else if (argument === "--editorial-approved") options.editorialApproved = true;
+    } else if (argument === "--authorize-external-action") options.authorizeExternalAction = true;
+    else if (argument === "--editorial-approved") options.editorialApproved = true;
     else if (["--article", "--destination", "--intent", "--trigger", "--output-dir", "--result-file", "--record-url"].includes(argument)) {
       const value = argv[++index];
       if (!value || value.startsWith("--")) throw new Error(`${argument} requires a value`);
@@ -36,14 +42,18 @@ export function argumentsFrom(argv) {
     } else throw new Error(`Unknown argument: ${argument}`);
   }
   if (!options.article) throw new Error("--article is required");
-  if (!["dev", "medium"].includes(options.destination)) throw new Error("--destination must be dev or medium");
+  if (!destinations.includes(options.destination)) throw new Error(`--destination must be one of: ${destinations.join(", ")}`);
   if (!["draft", "publish"].includes(options.intent)) throw new Error("--intent must be draft or publish");
   if (!["automatic", "manual"].includes(options.trigger)) throw new Error("--trigger must be automatic or manual");
   if (options.intent === "publish" && !options.dryRun && !options.editorialApproved) {
     throw new Error("Live publication requires --editorial-approved after human editorial review");
   }
-  if (options.recordUrl && (options.destination !== "medium" || options.intent !== "publish")) {
-    throw new Error("--record-url is supported only for a Medium publish record");
+  const apiWriteSelected = options.destination === "dev" || (options.destination === "hashnode" && options.intent === "draft");
+  if (!options.dryRun && apiWriteSelected && !options.recordUrl && !options.authorizeExternalAction) {
+    throw new Error("A live DEV or Hashnode API write requires --authorize-external-action");
+  }
+  if (options.recordUrl && (!manualDestinations.has(options.destination) || options.intent !== "publish")) {
+    throw new Error("--record-url is supported only for a manual destination with --intent publish");
   }
   return options;
 }
@@ -77,7 +87,11 @@ function baseResult(article, options, plan) {
 }
 
 function oneLine(value) {
-  return String(value ?? "").replace(/\s+/g, " ").slice(0, 500);
+  let line = String(value ?? "").replace(/\s+/g, " ");
+  for (const secret of [process.env.DEVTO_API_KEY, process.env.HASHNODE_PAT].filter(Boolean)) {
+    line = line.split(secret).join("[redacted]");
+  }
+  return line.slice(0, 500);
 }
 
 function saveResult(result, options) {
@@ -102,6 +116,7 @@ function saveResult(result, options) {
       `- Canonical URL: ${completed.canonicalUrl ?? "unavailable"}`,
       `- Destination URL: ${completed.articleUrl ?? "not available"}`,
     ];
+    if (completed.instructions) lines.push(`- Next step: ${oneLine(completed.instructions)}`);
     if (completed.error) lines.push(`- Error: ${oneLine(completed.error)}`);
     if (completed.packageFiles?.length) lines.push(`- Review package: ${completed.packageFiles.join(", ")}`);
     appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${lines.join("\n")}\n\n`, "utf8");
@@ -119,6 +134,9 @@ function printResult(result) {
     articleUrl: result.articleUrl,
     operation: result.operation,
     packageFiles: result.packageFiles,
+    publicationUrl: result.publicationUrl,
+    instructions: result.instructions,
+    verification: result.verification,
     error: result.error,
   }, null, 2));
 }
@@ -135,10 +153,11 @@ async function main() {
       intent: options.intent,
       trigger: options.trigger,
       organizationId: orgId,
+      hashnodePublicationId: process.env.HASHNODE_PUBLICATION_ID,
     });
     result = baseResult(article, options, plan);
     if (options.outputDir && plan.status !== "skipped") {
-      const publicationPackage = createPublicationPackage(article, plan, options);
+      const publicationPackage = createPublicationPackage(article, plan, { ...options, repositoryRoot: process.cwd() });
       result.packageFiles = writePublicationPackage(options.outputDir, publicationPackage);
     }
 
@@ -147,18 +166,17 @@ async function main() {
     } else if (options.recordUrl) {
       if (article.draft) throw new Error("A draft source cannot record an external publication");
       await verifyCanonicalDeployment(article.canonicalUrl);
-      result.articleUrl = await verifyMediumPublication(options.recordUrl, article.canonicalUrl);
+      result.articleUrl = options.destination === "medium"
+        ? await verifyMediumPublication(options.recordUrl, article.canonicalUrl)
+        : validateManualPublicationUrl(options.recordUrl);
       result.status = "published";
-      result.operation = "verify-manual-publication";
+      result.operation = options.destination === "medium" ? "verify-manual-publication" : "record-manual-publication";
+      result.verification = options.destination === "medium" ? "canonical-link-verified" : "publisher-provided-url";
       result.recorded = true;
     } else if (!options.dryRun) {
       if (article.draft) throw new Error("A draft source cannot be distributed before canonical deployment");
       await verifyCanonicalDeployment(article.canonicalUrl);
-      if (options.destination === "medium") {
-        result.status = "manual_required";
-        result.instructions = plan.instructions;
-        result.publicationUrl = plan.publicationUrl;
-      } else {
+      if (options.destination === "dev") {
         const response = await upsertDev(plan.payload, {
           apiKey: process.env.DEVTO_API_KEY,
           expectedUsername: process.env.DEVTO_AUTHOR_USERNAME,
@@ -168,6 +186,22 @@ async function main() {
         result.articleIdOnPlatform = response.article?.id ?? null;
         result.articleUrl = articleUrlFromDev(response.article);
         result.status = response.article?.published === true ? "published" : "draft_created";
+      } else if (options.destination === "hashnode" && options.intent === "draft") {
+        const response = await upsertHashnodeDraft(article, {
+          apiKey: process.env.HASHNODE_PAT,
+          expectedUsername: process.env.HASHNODE_EXPECTED_USERNAME,
+          publicationId: process.env.HASHNODE_PUBLICATION_ID,
+          publicationUrl: process.env.HASHNODE_PUBLICATION_URL,
+        });
+        result.operation = response.operation;
+        result.targetAuthor = response.author;
+        result.publicationUrl = response.publication;
+        result.articleIdOnPlatform = response.draft.id;
+        result.status = "draft_created";
+      } else {
+        result.status = "manual_required";
+        result.instructions = plan.instructions;
+        result.publicationUrl = plan.publicationUrl ?? process.env.HASHNODE_PUBLICATION_URL ?? null;
       }
     }
 
@@ -182,6 +216,7 @@ async function main() {
       canonicalUrl: result?.canonicalUrl ?? null,
       dryRun: options?.dryRun ?? true,
       packageFiles: result?.packageFiles ?? [],
+      recorded: false,
       status: "error",
       articleUrl: null,
       error: oneLine(error.message),
