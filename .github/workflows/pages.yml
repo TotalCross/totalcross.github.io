@@ -8,6 +8,27 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      javadoc_version_or_tag:
+        description: Optional released SDK version or tag to verify before deployment
+        required: false
+        type: string
+      publish_pages:
+        description: Deploy the validated site to GitHub Pages
+        required: false
+        default: true
+        type: boolean
+  workflow_call:
+    inputs:
+      javadoc_version_or_tag:
+        description: Optional released SDK version or tag to verify before deployment
+        required: false
+        type: string
+      publish_pages:
+        description: Deploy the validated site to GitHub Pages
+        required: false
+        default: true
+        type: boolean
 
 permissions:
   actions: read
@@ -37,11 +58,28 @@ jobs:
       - run: npm run license:check:all
       - run: npm run license:test
       - run: npm run cross-post:test
+      - run: npm run javadocs:test
       - run: npm run release:check
       - run: npm run check
       - run: npm run build
+      - name: Verify requested release Javadoc
+        if: inputs.javadoc_version_or_tag != ''
+        env:
+          DOC_VERSION: ${{ inputs.javadoc_version_or_tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          node scripts/prepare-javadocs.mjs --dist dist
+          --version-or-tag "$DOC_VERSION" --require-listed-version
+          --report /tmp/totalcross-javadoc-publication-report.json
       - run: npm run assets:check
       - run: npm run validate
+      - name: Upload Javadoc publication report
+        if: inputs.javadoc_version_or_tag != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: javadoc-publication-report-${{ inputs.javadoc_version_or_tag }}
+          path: /tmp/totalcross-javadoc-publication-report.json
+          if-no-files-found: error
       - name: Configure GitHub Pages
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
       - name: Upload GitHub Pages artifact
@@ -52,6 +90,7 @@ jobs:
   deploy:
     name: Deploy production
     needs: build
+    if: github.event_name == 'push' || inputs.publish_pages
     runs-on: ubuntu-latest
     environment:
       name: github-pages
