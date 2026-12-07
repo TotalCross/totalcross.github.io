@@ -15,6 +15,12 @@ single `pages` concurrency group so a newer run cancels an older pending/in-prog
 deployment. The build job must succeed before the deployment job can access its
 artifact.
 
+The reusable Pages workflow also serves the manual **Release Javadocs** workflow.
+That workflow validates a requested, manifest-pinned SDK release first and defaults
+to a non-deploying run. A maintainer must explicitly set `publish_pages` to `true`
+to deploy. See [releasing-javadocs.md](releasing-javadocs.md) for the release
+checklist and post-deployment route checks.
+
 Production remains `https://totalcross.com`. The GitHub Pages repository setting owns
 the custom domain; a source-tree `CNAME` file is not used to switch or remove it.
 Enable HTTPS enforcement only after GitHub reports the custom domain healthy under

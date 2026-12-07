@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: 2026 Amalgam Solucoes em TI Ltda.
+# SPDX-License-Identifier: MIT
+
+name: Release Javadocs
+
+on:
+  workflow_dispatch:
+    inputs:
+      javadoc_version_or_tag:
+        description: Published SDK release version or tag, for example 7.3.0 or v7.3.0
+        required: true
+        type: string
+      publish_pages:
+        description: Deploy the full validated website with the requested Javadocs
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  actions: read
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  validate-or-publish:
+    name: Validate release and optionally publish Pages
+    uses: ./.github/workflows/pages.yml
+    with:
+      javadoc_version_or_tag: ${{ inputs.javadoc_version_or_tag }}
+      publish_pages: ${{ inputs.publish_pages }}

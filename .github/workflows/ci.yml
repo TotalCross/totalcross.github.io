@@ -31,6 +31,7 @@ jobs:
       - run: npm run license:check:all
       - run: npm run license:test
       - run: npm run cross-post:test
+      - run: npm run javadocs:test
       - run: npm run release:check
       - run: npm run check
       - run: npm run build
