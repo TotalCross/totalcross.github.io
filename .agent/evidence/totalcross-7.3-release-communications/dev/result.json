@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "articleId": "totalcross-7-3-0",
+  "destination": "dev",
+  "intent": "draft",
+  "canonicalUrl": "https://totalcross.com/blog/totalcross-7-3-0/",
+  "dryRun": true,
+  "operation": "upsert-by-canonical-url",
+  "status": "prepared",
+  "articleUrl": null,
+  "error": null,
+  "packageFiles": [
+    "article.md",
+    "metadata.json"
+  ],
+  "completedAt": "2026-12-07T18:30:27.784Z"
+}

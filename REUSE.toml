@@ -39,6 +39,36 @@ SPDX-License-Identifier = "LicenseRef-ThirdParty-Material"
 # Legacy visual baselines and regression evidence contain mixed brand/customer material.
 [[annotations]]
 path = [
+  ".agent/evidence/totalcross-7.3-release-communications/dev/article.md",
+  ".agent/evidence/totalcross-7.3-release-communications/medium/article.md",
+  ".agent/evidence/totalcross-7.3-release-communications/dev/metadata.json",
+  ".agent/evidence/totalcross-7.3-release-communications/medium/metadata.json",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Amalgam Solucoes em TI Ltda."
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = [
+  ".agent/evidence/totalcross-7.3-release-communications/dev/result.json",
+  ".agent/evidence/totalcross-7.3-release-communications/medium/result.json",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Amalgam Solucoes em TI Ltda."
+SPDX-License-Identifier = "MIT"
+
+# Campaign-ready editorial copy follows the same terms as the canonical blog post.
+[[annotations]]
+path = [
+  "docs/campaigns/totalcross-7-3-0/substack.md",
+  "docs/campaigns/totalcross-7-3-0/linkedin.md",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Amalgam Solucoes em TI Ltda."
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = [
   ".agent/baseline/screenshots/**",
   ".agent/evidence/screenshots/**",
 ]
@@ -50,9 +80,11 @@ SPDX-License-Identifier = "LicenseRef-ThirdParty-Material"
 [[annotations]]
 path = [
   "src/assets/logo-totalcross.png",
+  "src/assets/totalcross-7-3-0-cover.svg",
   "public/apple-touch-icon.png",
   "public/favicon.ico",
   "public/favicon-32x32.png",
+  "public/images/blog/totalcross-7-3-0-cover.png",
   "public/icons/**",
   "public/totalcross_logo.png",
 ]

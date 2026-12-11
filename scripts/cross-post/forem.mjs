@@ -9,7 +9,7 @@ function devTag(value) {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 30);
 }
 
-export function createDevPayload(article, intent) {
+export function createDevPayload(article, intent, { organizationId } = {}) {
   const mainImage = article.coverImage
     ? new URL(article.coverImage, "https://totalcross.com").href
     : null;
@@ -23,6 +23,7 @@ export function createDevPayload(article, intent) {
       canonical_url: article.canonicalUrl,
       description: article.description,
       tags: article.tags.slice(0, 4).map(devTag).filter(Boolean).join(","),
+      organization_id: organizationId ?? null,
     },
   };
 }
@@ -45,9 +46,22 @@ export async function findDevArticle(canonicalUrl, { apiKey, fetchImpl = fetch, 
   throw new Error("DEV article lookup exceeded 100 pages");
 }
 
-export async function upsertDev(payload, options) {
-  const { apiKey, fetchImpl = fetch, apiBase = "https://dev.to" } = options;
+export async function verifyDevAuthor({ apiKey, expectedUsername, fetchImpl = fetch, apiBase = "https://dev.to" }) {
   if (!apiKey) throw new Error("DEVTO_API_KEY is required for a live DEV write");
+  if (!expectedUsername) throw new Error("DEVTO_AUTHOR_USERNAME must identify the approved publishing account");
+  const response = await fetchImpl(`${apiBase}/api/users/me`, {
+    headers: { accept, "api-key": apiKey },
+  });
+  const user = await responseJson(response, "DEV account verification");
+  if (typeof user?.username !== "string" || user.username.toLowerCase() !== expectedUsername.toLowerCase()) {
+    throw new Error(`DEV API key resolved to ${user?.username ?? "an unknown account"}; expected ${expectedUsername}`);
+  }
+  return user;
+}
+
+export async function upsertDev(payload, options) {
+  const { apiKey, expectedUsername, fetchImpl = fetch, apiBase = "https://dev.to" } = options;
+  const author = await verifyDevAuthor({ apiKey, expectedUsername, fetchImpl, apiBase });
   const existing = await findDevArticle(payload.article.canonical_url, options);
   const endpoint = existing ? `${apiBase}/api/articles/${existing.id}` : `${apiBase}/api/articles`;
   const method = existing ? "PUT" : "POST";
@@ -56,5 +70,9 @@ export async function upsertDev(payload, options) {
     headers: { accept, "api-key": apiKey, "content-type": "application/json" },
     body: JSON.stringify(payload),
   });
-  return { operation: existing ? "update" : "create", article: await responseJson(response, `DEV article ${method}`) };
+  return {
+    operation: existing ? "update" : "create",
+    author: author.username,
+    article: await responseJson(response, `DEV article ${method}`),
+  };
 }
