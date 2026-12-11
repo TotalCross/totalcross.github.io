@@ -42,7 +42,7 @@ test("accepts stable SDK versions and canonical tags", () => {
 
 test("checks pinned release records and rejects duplicate versions", () => {
   assert.deepEqual(validateReleaseEntries(javadocReleases).map(({ version }) => version), [
-    "7.2.0", "7.2.1", "7.2.2",
+    "7.2.0", "7.2.1", "7.2.2", "7.3.0",
   ]);
   assert.throws(() => validateReleaseEntries([javadocReleases[0], javadocReleases[0]]), /Duplicate Javadoc version/);
 });
