@@ -31,4 +31,13 @@ export const javadocReleases = Object.freeze([
       "https://github.com/TotalCross/totalcross/releases/download/v7.2.2/totalcross-sdk-7.2.2-javadoc.jar",
     sha256: "ee3e7e2084cd2cb162fd462b453d6b9d170515d0e3405082ed889004bb3727c7",
   },
+  {
+    version: "7.3.0",
+    tag: "v7.3.0",
+    sourceRevision: "97e767306282ccc209d0111bd2338815097afb9d",
+    artifactName: "totalcross-sdk-7.3.0-javadoc.jar",
+    artifactUrl:
+      "https://github.com/TotalCross/totalcross/releases/download/v7.3.0/totalcross-sdk-7.3.0-javadoc.jar",
+    sha256: "3d88a49431fb80f38867343118e93b022baccadd40688f3f1abc8e65c51ec64f",
+  },
 ]);
