@@ -7,6 +7,7 @@
 import { Picture, getImage } from "astro:assets";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Button from "../components/Button.astro";
+import { getPublishedPosts, postPath } from "../lib/content";
 import HomeHero from "../components/HomeHero.astro";
 import background from "../assets/bghome_sitetc.png";
 import waves from "../assets/bg_wavesdark.png";
@@ -33,6 +34,7 @@ const features = [
   [embeddedPlatforms.src, "Supported Embedded Platforms", "Raspberry Pi, BeagleBone Black, Toradex Colibri, Verdin and Apalis."],
 ];
 
+const latest = (await getPublishedPosts()).find(post => post.data.language === "en" && !post.data.legacyPath);
 const description = "Build beautiful and modern graphical user interfaces for embedded, IoT, mobile and desktop devices with a cross-platform Java SDK.";
 const heroBackground = await getImage({ src: background, width: 1920, format: "webp", quality: 78 });
 const wavesBackground = await getImage({ src: waves, width: 1600, format: "webp", quality: 72 });
@@ -40,6 +42,10 @@ const wavesBackground = await getImage({ src: waves, width: 1600, format: "webp"
 
 <BaseLayout title="TotalCross · GUI Creator for Embedded Devices" description={description}>
   <HomeHero background={heroBackground.src} image={raspberry} />
+
+  {latest && <aside class="latest">
+    <div class="container">Latest from TotalCross <a href={postPath(latest)}>{latest.data.title} →</a></div>
+  </aside>}
 
   <section class="section section--light features-section">
     <div class="container">
@@ -136,6 +142,8 @@ const wavesBackground = await getImage({ src: waves, width: 1600, format: "webp"
 </BaseLayout>
 
 <style>
+  .latest { padding: 1.25rem 0; text-align: center; font-weight: 700; }
+  .latest a { display: inline-block; margin-inline: 1rem; color: #005b99; }
   .features-section {
     padding-top: 9rem;
   }

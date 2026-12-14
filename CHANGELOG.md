@@ -12,6 +12,16 @@ capability and compatibility releases.
 
 ## [Unreleased]
 
+### Added
+
+- Added Portuguese blog discovery and RSS, article reading tools, native sharing,
+  related posts, author bios, and a homepage link to the latest new English post.
+
+### Fixed
+
+- Resolve local article covers for responsive delivery and social previews, pair
+  language alternates, and exclude future posts until a build after publication.
+
 ## [1.0.2] - 2026-08-10
 
 ### Fixed

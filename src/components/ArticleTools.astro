@@ -1,0 +1,81 @@
+---
+/*
+ * SPDX-FileCopyrightText: 2026 Amalgam Solucoes em TI Ltda.
+ * SPDX-License-Identifier: MIT
+ */
+
+interface Props { pt: boolean }
+const { pt } = Astro.props;
+---
+<div id="tools" hidden>
+  <div id="progress" aria-hidden="true"></div>
+  <button type="button" id="share" hidden>{pt ? "Compartilhar" : "Share"}</button>
+  <button type="button" id="copy">{pt ? "Copiar link" : "Copy link"}</button>
+  <span role="status"></span>
+</div>
+<script>
+  const tools = document.querySelector<HTMLElement>("#tools")!;
+  const reading = document.querySelector<HTMLElement>("#reading")!;
+  const pt = document.documentElement.lang === "pt-BR";
+  const url = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')!.href;
+  const progress = tools.querySelector<HTMLElement>("#progress")!;
+  function updateProgress() {
+    const { top, height } = reading.getBoundingClientRect();
+    const fraction = (innerHeight - top) / Math.max(1, height);
+    progress.style.transform = `scaleX(${Math.max(0, Math.min(1, fraction))})`;
+  }
+  tools.hidden = false;
+  addEventListener("scroll", updateProgress, { passive: true });
+  addEventListener("resize", updateProgress);
+  addEventListener("load", updateProgress);
+  updateProgress();
+
+  function enableCopy(button: HTMLButtonElement, value: string) {
+    const label = button.textContent;
+    let timer: number;
+    button.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(value);
+        button.textContent = pt ? "Copiado!" : "Copied!";
+        clearTimeout(timer);
+        timer = window.setTimeout(() => { button.textContent = label; }, 2000);
+      } catch {
+        window.prompt(pt ? "Copie o conteúdo" : "Copy this text", value);
+      }
+    };
+  }
+  enableCopy(tools.querySelector<HTMLButtonElement>("#copy")!, url);
+  const share = tools.querySelector<HTMLButtonElement>("#share")!;
+  if (typeof navigator.share === "function") {
+    share.hidden = false;
+    share.onclick = async () => {
+      try {
+        await navigator.share({ title: document.title, url });
+      } catch (error) {
+        if (!(error instanceof DOMException && error.name === "AbortError"))
+          tools.querySelector("span")!.textContent = pt ? "Use Copiar link." : "Use Copy link.";
+      }
+    };
+  }
+  for (const code of reading.querySelectorAll("pre > code")) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = pt ? "Copiar código" : "Copy code";
+    button.className = "copy-code";
+    code.parentElement!.before(button);
+    enableCopy(button, code.textContent ?? "");
+  }
+  for (const heading of reading.querySelectorAll("h2[id], h3[id]")) {
+    const anchor = document.createElement("a");
+    anchor.href = "#" + heading.id;
+    anchor.className = "anchor";
+    anchor.textContent = "#";
+    anchor.setAttribute("aria-label", (pt ? "Link para " : "Link to ") + heading.textContent);
+    heading.append(anchor);
+  }
+</script>
+<style>
+  #tools { margin-block: 2rem; padding-block: 1rem; border-block: 1px solid #ccc; }
+  #tools button, :global(#reading .copy-code) { border: 1px solid #005b99; border-radius: 2rem; padding: .65rem 1rem; background: white; color: #005b99; font-weight: 700; cursor: pointer; margin: .25rem; }
+  #progress { position: fixed; inset: 0 0 auto; height: 4px; background: var(--color-brand-red); transform-origin: left; z-index: 100; }
+</style>

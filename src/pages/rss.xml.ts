@@ -3,23 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-import rss from "@astrojs/rss";
 import type { APIRoute } from "astro";
-import { getPublishedPosts, postPath } from "../lib/content";
+import { blogFeed } from "../lib/blogFeed";
 
-export const GET: APIRoute = async ({ site }) => {
-  const posts = (await getPublishedPosts()).filter((post) => post.data.language === "en");
-  return rss({
-    title: "TotalCross Blog",
-    description: "Everything about embedded systems development",
-    site: site ?? "https://totalcross.com",
-    customData: "<language>en-us</language>",
-    items: posts.map((post) => ({
-      title: post.data.title,
-      description: post.data.description,
-      pubDate: post.data.publishDate,
-      link: postPath(post),
-      categories: [...post.data.categories, ...post.data.tags],
-    })),
-  });
-};
+export const GET: APIRoute = ({ site }) => blogFeed(site, "en");

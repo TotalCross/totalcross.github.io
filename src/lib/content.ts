@@ -8,7 +8,7 @@ import { getCollection, type CollectionEntry } from "astro:content";
 export type BlogEntry = CollectionEntry<"blog">;
 
 export async function getPublishedPosts() {
-  return (await getCollection("blog", ({ data }) => !data.draft)).sort(
+  return (await getCollection("blog", ({ data }) => !data.draft && data.publishDate.valueOf() <= Date.now())).sort(
     (a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf(),
   );
 }
@@ -29,7 +29,7 @@ export function taxonomySlug(value: string) {
 
 export function translationsFor(post: BlogEntry, posts: BlogEntry[]) {
   if (!post.data.translationKey) return [];
-  return posts.filter((candidate) => candidate.id !== post.id && candidate.data.translationKey === post.data.translationKey);
+  return posts.filter((candidate) => candidate.data.language !== post.data.language && candidate.data.translationKey === post.data.translationKey);
 }
 
 export function seriesFor(post: BlogEntry, posts: BlogEntry[]) {
