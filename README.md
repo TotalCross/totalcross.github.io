@@ -63,8 +63,11 @@ rebuilds and deploys through the `github-pages` environment; generated output is
 stored on a branch. See [deployment.md](docs/deployment.md).
 
 Blog articles default to Markdown and use the schema in `src/content.config.ts`.
-External DEV/Medium distribution is optional, disabled by default, and isolated from
-site deployment. See [cross-posting.md](docs/cross-posting.md).
+DEV.to, Medium, Hashnode, Substack, and LinkedIn distribution is optional and
+isolated from site deployment and SDK publishing. Manual dispatch defaults to no
+destination and dry-run mode; channel authorization and editorial approval are
+separate inputs. See [cross-posting.md](docs/cross-posting.md) and the
+[TotalCross 7.3.0 ecosystem launch checklist](docs/releases/7.3.0-ecosystem-launch-checklist.md).
 
 Versioned SDK API documentation is built from release Javadoc artifacts. See
 [releasing-javadocs.md](docs/releasing-javadocs.md) for the dry-run and publishing

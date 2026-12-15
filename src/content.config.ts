@@ -31,12 +31,15 @@ const blog = defineCollection({
     categories: z.array(z.string().min(1)).min(1),
     series: z.object({ name: z.string().min(1), order: z.number().int().positive() }).optional(),
     draft: z.boolean().default(false),
-    coverImage: z.string().optional(),
+    coverImage: z.string().startsWith("/").optional(),
     legacyPath: z.string().startsWith("/").endsWith("/").optional(),
     crossPost: z.object({
       dev: z.boolean().default(false),
       medium: z.boolean().default(false),
-    }).default({ dev: false, medium: false }),
+      hashnode: z.boolean().default(false),
+      substack: z.boolean().default(false),
+      linkedin: z.boolean().default(false),
+    }).default({ dev: false, medium: false, hashnode: false, substack: false, linkedin: false }),
   }),
 });
 

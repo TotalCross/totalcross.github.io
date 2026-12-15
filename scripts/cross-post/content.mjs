@@ -45,6 +45,9 @@ export function parseArticleSource(source, id, file = `${id}.md`) {
     file,
     title: scalar(frontmatter, "title", ""),
     description: scalar(frontmatter, "description", ""),
+    subtitle: scalar(frontmatter, "subtitle", ""),
+    publishDate: scalar(frontmatter, "publishDate", ""),
+    author: scalar(frontmatter, "author", ""),
     language,
     slug,
     canonicalUrl: new URL(
@@ -52,15 +55,24 @@ export function parseArticleSource(source, id, file = `${id}.md`) {
       "https://totalcross.com",
     ).href,
     tags: list(frontmatter, "tags"),
+    categories: list(frontmatter, "categories"),
     series: nested(frontmatter, "series", "name", undefined),
     coverImage: scalar(frontmatter, "coverImage", undefined),
     draft: scalar(frontmatter, "draft", false),
     crossPost: {
       dev: nested(frontmatter, "crossPost", "dev", false),
       medium: nested(frontmatter, "crossPost", "medium", false),
+      hashnode: nested(frontmatter, "crossPost", "hashnode", false),
+      substack: nested(frontmatter, "crossPost", "substack", false),
+      linkedin: nested(frontmatter, "crossPost", "linkedin", false),
     },
     body: bodyWithoutMetadata(source),
   };
+}
+
+export function articleMarkdown(article) {
+  const subtitle = article.subtitle ? `${article.subtitle}\n\n` : "";
+  return `# ${article.title}\n\n${subtitle}${article.body.trim()}\n`;
 }
 
 function articleFiles(directory) {
