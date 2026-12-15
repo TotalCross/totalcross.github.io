@@ -1,0 +1,14 @@
+---
+/*
+ * SPDX-FileCopyrightText: 2026 Amalgam Solucoes em TI Ltda.
+ * SPDX-License-Identifier: MIT
+ */
+
+import BlogIndex from "../../components/BlogIndex.astro";
+import { getPublishedPosts } from "../../lib/content";
+export async function getStaticPaths() {
+  const available = (await getPublishedPosts()).some(post => post.data.language === "pt-BR");
+  return available ? [{ params: { blog: "blog" } }] : [];
+}
+---
+<BlogIndex pt />

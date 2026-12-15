@@ -11,7 +11,7 @@ import PostList from "../../../components/PostList.astro";
 import { getPublishedPosts, taxonomySlug, type BlogEntry } from "../../../lib/content";
 
 export async function getStaticPaths() {
-  const posts = (await getPublishedPosts()).filter((post) => post.data.language === "en");
+  const posts = await getPublishedPosts();
   const tags = new Map<string, { label: string; posts: BlogEntry[] }>();
   for (const post of posts) for (const label of post.data.tags) {
     const slug = taxonomySlug(label);

@@ -62,7 +62,7 @@ Pull requests validate and package a non-deploying Pages artifact. A push to `ma
 rebuilds and deploys through the `github-pages` environment; generated output is not
 stored on a branch. See [deployment.md](docs/deployment.md).
 
-Blog articles default to Markdown and use the schema in `src/content.config.ts`.
+See [Publishing articles](docs/publishing-articles.md) for bilingual Markdown and MDX examples.
 External DEV/Medium distribution is optional, disabled by default, and isolated from
 site deployment. See [cross-posting.md](docs/cross-posting.md).
 

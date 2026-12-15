@@ -55,6 +55,34 @@ requireMatch(sitemapIndex, /sitemap-0\.xml/, "generated sitemap shard");
 requireMatch(sitemapRoutes, /https:\/\/totalcross\.com\/traffic-control-system-by-tecdet\//, "article sitemap URL");
 requireMatch(sitemapRoutes, /https:\/\/totalcross\.com\/blog\//, "blog sitemap URL");
 
+const portugueseRss = requireFile("pt-br/rss.xml");
+requireMatch(portugueseRss, /<language>pt-BR<\/language>/, "Portuguese feed language");
+let articles = 0;
+for (const entry of readdirSync(distPath, { recursive: true })) {
+  if (!/^(?:(?:pt-br\/)?blog\/[^/]+|traffic-control-system-by-tecdet)\/index\.html$/.test(entry.replaceAll("\\", "/"))) continue;
+  const html = requireFile(entry);
+  const path = "/" + entry.replaceAll("\\", "/").replace(/index\.html$/, "");
+  const url = "https://totalcross.com" + path;
+  const pt = path.startsWith("/pt-br/");
+  const index = pt ? requireFile("pt-br/blog/index.html") : blog;
+  const feed = pt ? portugueseRss : rss;
+  const otherFeed = pt ? rss : portugueseRss;
+  articles++;
+  if (!html.includes(`rel="canonical" href="${url}"`) || !index.includes(`href="${path}"`) ||
+      !feed.includes(`<link>${url}</link>`) || otherFeed.includes(`<link>${url}</link>`) ||
+      !sitemapRoutes.includes(`<loc>${url}</loc>`)) failures.push(`Inconsistent discovery for ${url}`);
+  const json = html.match(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/s)?.[1];
+  const [post, crumbs] = JSON.parse(json ?? "[]");
+  if (post?.["@type"] !== "BlogPosting" || post.mainEntityOfPage !== url ||
+      !post.wordCount || !post.timeRequired || crumbs?.["@type"] !== "BreadcrumbList" ||
+      !html.includes(`property="og:image" content="${post.image}"`)) failures.push(`Incomplete article metadata for ${url}`);
+  if (html.includes("<picture") && post?.image.endsWith("/totalcross_logo.png") && html.includes('class="cover"'))
+    failures.push(`Cover missing from social metadata for ${url}`);
+  if (html.includes('hreflang="x-default"')) {
+    for (const locale of ["en", "pt-BR"]) requireMatch(html, new RegExp(`hreflang="${locale}"`), `${locale} alternate for ${url}`);
+  }
+}
+
 const generated = generatedText(distPath);
 if (/Content system fixture|Exemplo do sistema de conteúdo|content-system-fixture/i.test(generated)) {
   failures.push("Draft fixture leaked into production output");
@@ -77,4 +105,4 @@ if (failures.length) {
   process.exit(1);
 }
 
-console.log("content-check: article=1 archives=3 rss=1 sitemaps=3 drafts=excluded translations=paired");
+console.log(`content-check: articles=${articles} languages=en,pt-BR drafts=excluded`);

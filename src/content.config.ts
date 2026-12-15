@@ -18,7 +18,7 @@ const authors = defineCollection({
 
 const blog = defineCollection({
   loader: glob({ base: "./src/content/blog", pattern: "**/*.{md,mdx}" }),
-  schema: z.object({
+  schema: ({ image }) => z.object({
     title: z.string().min(1),
     description: z.string().min(1),
     subtitle: z.string().optional(),
@@ -31,7 +31,9 @@ const blog = defineCollection({
     categories: z.array(z.string().min(1)).min(1),
     series: z.object({ name: z.string().min(1), order: z.number().int().positive() }).optional(),
     draft: z.boolean().default(false),
-    coverImage: z.string().optional(),
+    coverImage: image().optional(),
+    coverAlt: z.string().default(""),
+    action: z.object({ label: z.string().min(1), href: z.url().startsWith("https://") }).optional(),
     legacyPath: z.string().startsWith("/").endsWith("/").optional(),
     crossPost: z.object({
       dev: z.boolean().default(false),

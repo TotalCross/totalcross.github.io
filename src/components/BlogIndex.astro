@@ -1,0 +1,35 @@
+---
+/*
+ * SPDX-FileCopyrightText: 2026 Amalgam Solucoes em TI Ltda.
+ * SPDX-License-Identifier: MIT
+ */
+
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHero from "../components/PageHero.astro";
+import PostList from "../components/PostList.astro";
+import { getEntry } from "astro:content";
+import { getPublishedPosts } from "../lib/content";
+
+interface Props { pt?: boolean }
+const { pt = false } = Astro.props;
+const all = await getPublishedPosts();
+const posts = all.filter(post => post.data.language === (pt ? "pt-BR" : "en"));
+const translated = all.some(post => post.data.language === "pt-BR");
+const description = pt ? "Lançamentos, engenharia e histórias da comunidade TotalCross" : "Product updates, engineering insights and stories from the TotalCross community";
+const other = pt ? { language: "en", href: "/blog/" } : { language: "pt-BR", href: "/pt-br/blog/" };
+const items = await Promise.all(posts.map(async (post) => ({ post, author: await getEntry(post.data.author) })));
+---
+<BaseLayout title="TotalCross Blog" description={description} language={pt ? "pt-BR" : "en"} alternates={translated ? [other] : []}>
+  <PageHero title="TotalCross Blog" tagline={description} />
+  <section class="page-content"><div class="container prose-wide">
+    <nav>
+      {translated && <a href={other.href}>{pt ? "English" : "Português"}</a>}
+      <a href={pt ? "/pt-br/rss.xml" : "/rss.xml"}>RSS</a>
+    </nav>
+    <PostList items={items} />
+  </div></section>
+</BaseLayout>
+<style>
+  nav { display: flex; justify-content: end; gap: 1rem; margin-bottom: 1.5rem; }
+  nav a { color: #005b99; font-weight: 700; }
+</style>
